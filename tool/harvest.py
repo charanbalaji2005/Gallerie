@@ -54,6 +54,9 @@ def national():
         if k in gallery and p['openaccess'].lower() in ['1','true','t','yes'] and int(p['height'])>int(p['width']):
             a=gallery.pop(k)
             yield record('g'+k,a['title'],a['attribution'],a['displaydate'],'National Gallery of Art',f'https://www.nga.gov/artworks/{k}',a['creditline'],p['iiifurl']+'/full/1200,/0/default.jpg','Gilded air','Public domain')
+def rijksmuseum():
+    # A fixed record: the Rijksmuseum painting on the app's start page.
+    yield record('rSK-A-175','The Floating Feather',"Melchior d'Hondecoeter",'c. 1680','Rijksmuseum','https://www.rijksmuseum.nl/en/collection/SK-A-175','Rijksmuseum, Amsterdam','https://upload.wikimedia.org/wikipedia/commons/c/c9/Een_pelikaan_en_ander_gevogelte_bij_een_waterbassin%2C_bekend_als_%E2%80%98Het_drijvend_veertje%E2%80%99_Rijksmuseum_SK-A-175.jpeg','Old Masters','Public domain')
 def collect(provider):
     found=[]
     try:
@@ -69,8 +72,8 @@ def collect(provider):
     except Exception as e: print(provider.__name__,e)
     print(provider.__name__,len(found),flush=True)
     return found
-with concurrent.futures.ThreadPoolExecutor(5) as pool:
-    groups=list(pool.map(collect,[met,chicago,cleveland,nasa,national]))
+with concurrent.futures.ThreadPoolExecutor(6) as pool:
+    groups=list(pool.map(collect,[met,chicago,cleveland,nasa,national,rijksmuseum]))
 works=sum(groups,[])
 if len(works)<3: raise SystemExit('Insufficient verified images')
 random.Random(datetime.date.today().isocalendar()[:2].__str__()).shuffle(works)

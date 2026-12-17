@@ -14,7 +14,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(392, 852);
     final out = Directory('previews/Gallerie')..createSync();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'welcomed': true});
     final works = decodeGallery(File('assets/catalog.json').readAsStringSync());
     bundled.addAll(works.map((a) => a.id));
     storage = Directory('assets/photos');

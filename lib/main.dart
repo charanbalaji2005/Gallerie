@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -15,6 +16,7 @@ import 'gallery.dart';
 part 'studio.dart';
 part 'screens.dart';
 part 'extras.dart';
+part 'welcome.dart';
 
 const midnight = Color(0xff101115), blue = Color(0xfff4bb4f);
 const bridge = MethodChannel('mywalls/device');
@@ -94,7 +96,7 @@ Widget app() => ValueListenableBuilder(
         },
       ),
     ),
-    home: const Library(),
+    home: const Gate(),
   ),
 );
 

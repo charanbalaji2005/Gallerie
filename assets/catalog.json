@@ -1,5 +1,19 @@
 [
   {
+    "key": "rSK-A-175",
+    "name": "The Floating Feather",
+    "artist": "Melchior d'Hondecoeter",
+    "date": "c. 1680",
+    "museum": "Rijksmuseum",
+    "page": "https://www.rijksmuseum.nl/en/collection/SK-A-175",
+    "credit": "Rijksmuseum, Amsterdam",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Een_pelikaan_en_ander_gevogelte_bij_een_waterbassin%2C_bekend_als_%E2%80%98Het_drijvend_veertje%E2%80%99_Rijksmuseum_SK-A-175.jpeg",
+    "series": "Old Masters",
+    "rights": "Public domain",
+    "added": "2026-12-18",
+    "rgb": "433a2d"
+  },
+  {
     "key": "g134166",
     "name": "Still Life with Fan and Pendant",
     "artist": "Samuel Marsden Brookes",
@@ -16,7 +30,7 @@
   {
     "key": "c151904",
     "name": "The Biglin Brothers Turning the Stake",
-    "artist": "Thomas Eakins (American, 1844\u20131916)",
+    "artist": "Thomas Eakins (American, 1844–1916)",
     "date": "1873",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1927.1984",
@@ -43,7 +57,7 @@
   },
   {
     "key": "m437984",
-    "name": "La Berceuse (Woman Rocking a Cradle; Augustine-Alix Pellicot Roulin, 1851\u20131930)",
+    "name": "La Berceuse (Woman Rocking a Cradle; Augustine-Alix Pellicot Roulin, 1851–1930)",
     "artist": "Vincent van Gogh",
     "date": "1889",
     "museum": "The Met",
@@ -72,7 +86,7 @@
   {
     "key": "g32681",
     "name": "Madame Bergeret",
-    "artist": "Fran\u00e7ois Boucher",
+    "artist": "François Boucher",
     "date": "possibly 1766",
     "museum": "National Gallery of Art",
     "page": "https://www.nga.gov/artworks/32681",
@@ -100,7 +114,7 @@
   {
     "key": "c92937",
     "name": "Stag at Sharkey's",
-    "artist": "George Bellows (American, 1882\u20131925)",
+    "artist": "George Bellows (American, 1882–1925)",
     "date": "1909",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1922.1133",
@@ -128,8 +142,8 @@
   {
     "key": "c110180",
     "name": "The Race Track (Death on a Pale Horse)",
-    "artist": "Albert Pinkham Ryder (American, 1847\u20131917)",
-    "date": "c. 1896\u20131908",
+    "artist": "Albert Pinkham Ryder (American, 1847–1917)",
+    "date": "c. 1896–1908",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1928.8",
     "credit": "Purchase from the J. H. Wade Fund",
@@ -141,9 +155,9 @@
   },
   {
     "key": "m45434",
-    "name": "Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series Thirty-six Views of Mount Fuji (Fugaku sanj\u016brokkei)",
+    "name": "Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei)",
     "artist": "Katsushika Hokusai",
-    "date": "ca. 1830\u201332",
+    "date": "ca. 1830–32",
     "museum": "The Met",
     "page": "https://www.metmuseum.org/art/collection/search/45434",
     "credit": "H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929",
@@ -184,8 +198,8 @@
   {
     "key": "c102578",
     "name": "Portrait of Dora Wheeler",
-    "artist": "William Merritt Chase (American, 1849\u20131916)",
-    "date": "1882\u201383",
+    "artist": "William Merritt Chase (American, 1849–1916)",
+    "date": "1882–83",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1921.1239",
     "credit": "Gift of Mrs. Boudinot Keith in memory of  Mr. and Mrs. J. H. Wade",
@@ -240,7 +254,7 @@
   {
     "key": "c141639",
     "name": "Twilight in the Wilderness",
-    "artist": "Frederic Edwin Church (American, 1826\u20131900)",
+    "artist": "Frederic Edwin Church (American, 1826–1900)",
     "date": "1860",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1965.233",
@@ -253,7 +267,7 @@
   },
   {
     "key": "m436121",
-    "name": "A Woman Seated beside a Vase of Flowers (Madame Paul Valpin\u00e7on?)",
+    "name": "A Woman Seated beside a Vase of Flowers (Madame Paul Valpinçon?)",
     "artist": "Edgar Degas",
     "date": "1865",
     "museum": "The Met",
@@ -268,7 +282,7 @@
   {
     "key": "c94979",
     "name": "Nathaniel Hurd",
-    "artist": "John Singleton Copley (American, born the thirteen colonies, 1738\u20131815)",
+    "artist": "John Singleton Copley (American, born the thirteen colonies, 1738–1815)",
     "date": "c. 1765",
     "museum": "Cleveland Museum of Art",
     "page": "https://clevelandart.org/art/1915.534",
@@ -297,7 +311,7 @@
     "key": "m788905",
     "name": "Schloss Milkel in Moonlight",
     "artist": "Carl Gustav Carus",
-    "date": "ca. 1833\u201335",
+    "date": "ca. 1833–35",
     "museum": "The Met",
     "page": "https://www.metmuseum.org/art/collection/search/788905",
     "credit": "Purchase, Fern and George Wachter Gift, 2018",
@@ -352,7 +366,7 @@
   {
     "key": "m358366",
     "name": "The Celestial Map- Northern Hemisphere",
-    "artist": "Albrecht D\u00fcrer",
+    "artist": "Albrecht Dürer",
     "date": "1515",
     "museum": "The Met",
     "page": "https://www.metmuseum.org/art/collection/search/358366",
@@ -367,7 +381,7 @@
     "key": "m544566",
     "name": "Astronomical Ceiling",
     "artist": "Charles K. Wilkinson",
-    "date": "ca. 1473\u20131458 BCE",
+    "date": "ca. 1473–1458 BCE",
     "museum": "The Met",
     "page": "https://www.metmuseum.org/art/collection/search/544566",
     "credit": "Rogers Fund, 1948",

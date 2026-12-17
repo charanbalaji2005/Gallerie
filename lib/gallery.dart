@@ -5,13 +5,24 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// Pictures shown on the start page. These ship in high resolution, in
+/// assets/start, so they stay sharp full screen and without a connection.
+const startKeys = [
+  'rSK-A-175',
+  'm45434',
+  'c141639',
+  'm436535',
+  'AS11-44-6552',
+];
+
 class Art {
   final Map<String, String> fields;
   Art(this.fields);
   String operator [](String name) => fields[name]!;
   String get id => this['key'];
   String get title => this['name'];
-  String get asset => 'assets/photos/$id.jpg';
+  String get asset =>
+      'assets/${startKeys.contains(id) ? 'start' : 'photos'}/$id.jpg';
   bool matches(String search, String group, Set<String> saved) =>
       (group == 'All' ||
           group == this['series'] ||
