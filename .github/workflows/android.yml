@@ -1,4 +1,4 @@
-name: My Walls Android
+name: Gallerie Android
 on: [workflow_dispatch, push]
 permissions:
   contents: read
@@ -20,5 +20,5 @@ jobs:
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
-          name: MyWalls
+          name: Gallerie
           path: build/app/outputs/flutter-apk/app-debug.apk

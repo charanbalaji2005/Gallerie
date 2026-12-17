@@ -60,14 +60,14 @@ class MainActivity : FlutterActivity() {
                 try {
                     val where=call.argument<Int>("where") ?: 1
                     when(call.method){
-                        "accent" -> reply.success(if(Build.VERSION.SDK_INT>=31)getColor(android.R.color.system_accent1_300) else 0xff7c9cff.toInt())
+                        "accent" -> reply.success(if(Build.VERSION.SDK_INT>=31)getColor(android.R.color.system_accent1_300) else 0xfff4bb4f.toInt())
                         "save","share","live" -> {
                             val source=File(call.argument<String>("path")!!)
-                            val name="MyWalls-${System.currentTimeMillis()}.png"
+                            val name="Gallerie-${System.currentTimeMillis()}.png"
                             if(call.method=="save" && Build.VERSION.SDK_INT>=29){
                                 val values=ContentValues().apply{
                                     put("_display_name",name);put("mime_type","image/png")
-                                    put("relative_path","Pictures/My Walls");put("is_pending",1)
+                                    put("relative_path","Pictures/Gallerie");put("is_pending",1)
                                 }
                                 val uri=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)!!
                                 try{

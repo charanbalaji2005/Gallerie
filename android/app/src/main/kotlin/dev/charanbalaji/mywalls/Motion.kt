@@ -62,7 +62,7 @@ class Motion: WallpaperService(){
 
 class DailyWidget:AppWidgetProvider(){
  override fun onReceive(c:Context,intent:Intent){
-  if(intent.action!="dev.charanbalaji.mywalls.APPLY" && intent.action!=AppWidgetManager.ACTION_APPWIDGET_UPDATE){super.onReceive(c,intent);return}
+  if(intent.action!="dev.charanbalaji.gallerie.APPLY" && intent.action!=AppWidgetManager.ACTION_APPWIDGET_UPDATE){super.onReceive(c,intent);return}
   val finish=goAsync()
   Thread{
    try{
@@ -70,7 +70,7 @@ class DailyWidget:AppWidgetProvider(){
     val ids=(0 until rows.length()).map{rows.getJSONObject(it).getString("key")}.sorted()
     val d=java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.of(2025,3,20),java.time.LocalDate.now()).toInt()
     val path="flutter_assets/assets/photos/"+ids[(d+d/ids.size*3)%ids.size]+".jpg"
-    if(intent.action=="dev.charanbalaji.mywalls.APPLY"){
+    if(intent.action=="dev.charanbalaji.gallerie.APPLY"){
      val f=File(c.cacheDir,"widget.jpg")
      c.assets.open(path).use{src->f.outputStream().use{src.copyTo(it)}}
      install(c,f,1)
@@ -78,10 +78,10 @@ class DailyWidget:AppWidgetProvider(){
      val b=c.assets.open(path).use{BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply{inSampleSize=4})}
      val v=RemoteViews(c.packageName,R.layout.daily)
      v.setImageViewBitmap(R.id.art,b)
-     v.setOnClickPendingIntent(R.id.set_daily,PendingIntent.getBroadcast(c,8,Intent(c,DailyWidget::class.java).setAction("dev.charanbalaji.mywalls.APPLY"),PendingIntent.FLAG_IMMUTABLE))
+     v.setOnClickPendingIntent(R.id.set_daily,PendingIntent.getBroadcast(c,8,Intent(c,DailyWidget::class.java).setAction("dev.charanbalaji.gallerie.APPLY"),PendingIntent.FLAG_IMMUTABLE))
      AppWidgetManager.getInstance(c).updateAppWidget(ComponentName(c,DailyWidget::class.java),v)
     }
-   }catch(e:Exception){Handler(Looper.getMainLooper()).post{Toast.makeText(c,"Open My Walls to set the wallpaper",Toast.LENGTH_SHORT).show()}}
+   }catch(e:Exception){Handler(Looper.getMainLooper()).post{Toast.makeText(c,"Open Gallerie to set the wallpaper",Toast.LENGTH_SHORT).show()}}
    finally{finish.finish()}
   }.start()
  }

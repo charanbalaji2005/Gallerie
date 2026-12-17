@@ -125,7 +125,7 @@ class _LibraryState extends State<Library> {
                                 child: Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(40),
-                                    color: blue.withValues(alpha: .32),
+                                    color: blue.withValues(alpha: .13),
                                     border: Border.all(color: Colors.white24),
                                   ),
                                 ),
@@ -134,15 +134,17 @@ class _LibraryState extends State<Library> {
                             Row(
                               children: [
                                 for (final tab in [
-                                  (false, Icons.auto_awesome_outlined, 'Home'),
-                                  (true, Icons.grid_view_rounded, 'Browse'),
+                                  (false, Icons.wb_sunny_outlined, 'Today'),
+                                  (true, Icons.grid_view_rounded, 'Explore'),
                                 ])
                                   Expanded(
                                     child: Semantics(
                                       selected: browse == tab.$1,
                                       child: TextButton.icon(
                                         style: TextButton.styleFrom(
-                                          foregroundColor: Colors.white,
+                                          foregroundColor: browse == tab.$1
+                                              ? blue
+                                              : Colors.white,
                                           minimumSize: const Size(0, 52),
                                         ),
                                         onPressed: () {
@@ -202,153 +204,197 @@ class _LibraryState extends State<Library> {
               child: Hero(tag: 'lead${a.id}', child: picture(a, width: 1600)),
             ),
           ),
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.black54, Colors.transparent, Colors.black87],
-                  stops: [0, .36, 1],
-                ),
-              ),
-            ),
-          ),
           Positioned(
-            top: edge.top + 8,
-            left: 20,
+            top: edge.top + 12,
+            left: 16,
             right: 16,
             child: Row(
               children: [
-                Expanded(child: Text('My Walls', style: heading(26))),
-                action(Icons.add_photo_alternate_outlined, 'Open photo', pick),
-                action(
-                  Icons.schedule,
-                  'Automatic wallpaper',
-                  () => cycle(c, art),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Text(
+                    'Gallerie',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-                action(
-                  Icons.settings_outlined,
-                  'Settings',
-                  () => push(c, Preferences(art)),
+                const Spacer(),
+                glass(
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      action(
+                        Icons.schedule,
+                        'Automatic wallpaper',
+                        () => cycle(c, art),
+                      ),
+                      action(
+                        Icons.settings_outlined,
+                        'Settings',
+                        () => push(c, Preferences(art)),
+                      ),
+                    ],
+                  ),
+                  inset: 0,
+                  radius: 30,
                 ),
               ],
             ),
           ),
           Positioned(
             bottom: edge.bottom + 100,
-            left: 18,
-            right: 18,
-            child: Align(
-              alignment: Alignment.bottomLeft,
+            left: 16,
+            right: 16,
+            child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: 560,
+                  maxWidth: 540,
                   maxHeight: math.max(100, box.maxHeight - edge.vertical - 180),
                 ),
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      tinted(
-                        a,
-                        (color) => glass(
+                  child: Container(
+                    padding: const EdgeInsets.all(19),
+                    decoration: BoxDecoration(
+                      color: const Color(0xf51a1b20),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: DefaultTextStyle(
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Row(
                             children: [
                               Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'DAILY SELECTION',
-                                      style: TextStyle(
-                                        color: color,
-                                        fontSize: 11,
-                                        letterSpacing: 2,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      a.title,
-                                      style: heading(24),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      a['artist'],
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                                child: Text(
+                                  'TODAY  ·  ${MaterialLocalizations.of(c).formatShortMonthDay(DateTime.now()).toUpperCase()}',
+                                  style: const TextStyle(
+                                    color: blue,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                    letterSpacing: 1.15,
+                                  ),
                                 ),
                               ),
-                              IconButton.filled(
-                                style: IconButton.styleFrom(
-                                  backgroundColor: color,
-                                  foregroundColor: midnight,
-                                  minimumSize: const Size.square(50),
+                              Text(
+                                a['rights'] == 'CC0' ? 'CC0 1.0' : a['rights'],
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                                tooltip: 'View artwork',
-                                onPressed: () =>
-                                    open(art, art.indexOf(a), prefix: 'lead'),
-                                icon: const Icon(Icons.north_east),
                               ),
                             ],
                           ),
-                          tint: color,
-                          inset: 19,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text('Collections', style: heading(18)),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: 86,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: groups.length,
-                          separatorBuilder: (_, i) => const SizedBox(width: 10),
-                          itemBuilder: (_, i) {
-                            final name = groups.elementAt(i);
-                            return Semantics(
-                              button: true,
-                              label: name,
-                              child: GestureDetector(
-                                onTap: () => select(name),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: SizedBox(
-                                    width: 148,
-                                    child: Stack(
-                                      fit: StackFit.expand,
+                          const SizedBox(height: 17),
+                          Text(
+                            a.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 23,
+                              height: 1.2,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            "${a['artist'].split(' (').first}, ${a['date']} · ${a['museum']}",
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w600,
+                              height: 1.45,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 17),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () async {
+                                    try {
+                                      final file = await photo(a);
+                                      if (c.mounted) {
+                                        push(
+                                          c,
+                                          Studio(
+                                            file: file,
+                                            art: a,
+                                            credit: [
+                                              a.title,
+                                              a['artist'],
+                                              a['credit'],
+                                              a['page'],
+                                            ].join(' · '),
+                                          ),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      notice('Unable to open image');
+                                    }
+                                  },
+                                  child: const Text('Set as wallpaper'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              IconButton.outlined(
+                                tooltip: 'Picture information',
+                                style: IconButton.styleFrom(
+                                  minimumSize: const Size.square(48),
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white70),
+                                ),
+                                onPressed: () => showModalBottomSheet(
+                                  context: c,
+                                  showDragHandle: true,
+                                  builder: (ctx) => SafeArea(
+                                    child: ListView(
+                                      shrinkWrap: true,
+                                      padding: const EdgeInsets.all(24),
                                       children: [
-                                        picture(
-                                          art.firstWhere(
-                                            (v) => v['series'] == name,
-                                          ),
-                                          width: 360,
-                                        ),
-                                        const ColoredBox(color: Colors.black45),
-                                        Center(
-                                          child: Text(
-                                            name,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
+                                        Text(a.title, style: heading(22)),
+                                        for (final k in [
+                                          'artist',
+                                          'date',
+                                          'museum',
+                                          'rights',
+                                          'credit',
+                                        ])
+                                          Text(a[k]),
+                                        TextButton(
+                                          onPressed: () =>
+                                              launchUrl(Uri.parse(a['page'])),
+                                          child: const Text('View original'),
                                         ),
                                       ],
                                     ),
                                   ),
                                 ),
+                                icon: const Icon(Icons.info_outline),
                               ),
-                            );
-                          },
-                        ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -358,6 +404,7 @@ class _LibraryState extends State<Library> {
       );
     },
   );
+
   void open(List<Art> items, int i, {String prefix = 'tile'}) =>
       push(context, Viewer(items, i, prefix));
   Widget grid(Set<String> groups, List<Art> results) => RefreshIndicator(
@@ -451,7 +498,7 @@ class _LibraryState extends State<Library> {
                               padding: const EdgeInsets.only(right: 7),
                               child: ChoiceChip(
                                 selected: g == group,
-                                label: Text(g),
+                                label: chipText(g, g == group),
                                 onSelected: (_) => select(g),
                               ),
                             ),
@@ -639,6 +686,7 @@ class _ViewerState extends State<Viewer> {
                                           c,
                                           Studio(
                                             file: file,
+                                            art: a,
                                             credit: [
                                               a.title,
                                               a['artist'],
@@ -737,4 +785,32 @@ class _ViewerState extends State<Viewer> {
       ),
     );
   }
+}
+
+class ZoomPhoto extends StatefulWidget {
+  final Widget child;
+  const ZoomPhoto({super.key, required this.child});
+  @override
+  State<ZoomPhoto> createState() => _ZoomPhotoState();
+}
+
+class _ZoomPhotoState extends State<ZoomPhoto> {
+  final controller = TransformationController();
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onDoubleTap: () => setState(() => controller.value = Matrix4.identity()),
+    child: InteractiveViewer(
+      transformationController: controller,
+      maxScale: 5,
+      panEnabled: controller.value.getMaxScaleOnAxis() > 1.01,
+      onInteractionEnd: (_) => setState(() {}),
+      child: widget.child,
+    ),
+  );
 }

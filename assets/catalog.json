@@ -348,5 +348,61 @@
     "rights": "CC0",
     "added": "2026-12-18",
     "rgb": "a1a1a4"
+  },
+  {
+    "key": "m358366",
+    "name": "The Celestial Map- Northern Hemisphere",
+    "artist": "Albrecht D\u00fcrer",
+    "date": "1515",
+    "museum": "The Met",
+    "page": "https://www.metmuseum.org/art/collection/search/358366",
+    "credit": "Harris Brisbane Dick Fund, 1951",
+    "photo": "https://images.metmuseum.org/CRDImages/dp/web-large/DP102235.jpg",
+    "series": "Astronomy Art",
+    "rights": "CC0",
+    "added": "2026-12-17",
+    "rgb": "c4baad"
+  },
+  {
+    "key": "m544566",
+    "name": "Astronomical Ceiling",
+    "artist": "Charles K. Wilkinson",
+    "date": "ca. 1473\u20131458 BCE",
+    "museum": "The Met",
+    "page": "https://www.metmuseum.org/art/collection/search/544566",
+    "credit": "Rogers Fund, 1948",
+    "photo": "https://images.metmuseum.org/CRDImages/eg/web-large/48.105.52_EGDP012289.jpg",
+    "series": "Astronomy Art",
+    "rights": "CC0",
+    "added": "2026-12-17",
+    "rgb": "beb399"
+  },
+  {
+    "key": "m283255",
+    "name": "A Section of the Constellation Cygnus (August 13, 1885)",
+    "artist": "Paul Henry",
+    "date": "1885",
+    "museum": "The Met",
+    "page": "https://www.metmuseum.org/art/collection/search/283255",
+    "credit": "Gilman Collection, Purchase, Robert Rosenkranz Gift, 2005",
+    "photo": "https://images.metmuseum.org/CRDImages/ph/web-large/DP156450.jpg",
+    "series": "Astronomy Art",
+    "rights": "CC0",
+    "added": "2026-12-17",
+    "rgb": "352523"
+  },
+  {
+    "key": "m193606",
+    "name": "Celestial globe with clockwork",
+    "artist": "Gerhard Emmoser",
+    "date": "1579",
+    "museum": "The Met",
+    "page": "https://www.metmuseum.org/art/collection/search/193606",
+    "credit": "Gift of J. Pierpont Morgan, 1917",
+    "photo": "https://images.metmuseum.org/CRDImages/es/web-large/DP231286.jpg",
+    "series": "Astronomy Art",
+    "rights": "CC0",
+    "added": "2026-12-17",
+    "rgb": "6f6c65"
   }
 ]

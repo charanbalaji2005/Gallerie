@@ -63,7 +63,7 @@ class _PrefsState extends State<Preferences> {
           children: [
             for (final t in ['Light', 'Dark', 'AMOLED'])
               ChoiceChip(
-                label: Text(t),
+                label: chipText(t, themeName.value == t),
                 selected: themeName.value == t,
                 onSelected: (_) {
                   prefs.setString('theme', t);
@@ -136,7 +136,7 @@ class _PrefsState extends State<Preferences> {
           leading: const Icon(Icons.description_outlined),
           title: const Text('Software licenses'),
           onTap: () =>
-              showLicensePage(context: context, applicationName: 'My Walls'),
+              showLicensePage(context: context, applicationName: 'Gallerie'),
         ),
         ListTile(
           leading: const Icon(Icons.shield_outlined),
@@ -192,7 +192,7 @@ class _CreatorState extends State<Creator> {
                   'Geometry',
                 ].indexed)
                   ChoiceChip(
-                    label: Text(t),
+                    label: chipText(t, mode == i),
                     selected: mode == i,
                     onSelected: (_) => setState(() => mode = i),
                   ),

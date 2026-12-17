@@ -14,7 +14,11 @@ class Art {
   String get asset => 'assets/photos/$id.jpg';
   bool matches(String search, String group, Set<String> saved) =>
       (group == 'All' ||
-          group == this['series'] ||(group=='Offline'&&(bundled.contains(id)||localFile(this)?.existsSync()==true))||(group=='New this week'&&recent(this))||
+          group == this['series'] ||
+          (group == 'Offline' &&
+              (bundled.contains(id) ||
+                  localFile(this)?.existsSync() == true)) ||
+          (group == 'New this week' && recent(this)) ||
           (group == 'Saved' && saved.contains(id))) &&
       [
         'name',
@@ -90,7 +94,7 @@ Future<List<Art>> starter() async {
 }
 
 Future<File> photo(Art a) async {
-  final dir = storage??await getApplicationSupportDirectory();
+  final dir = storage ?? await getApplicationSupportDirectory();
   final dest = File('${dir.path}/${a.id}.jpg');
   if (await dest.exists()) return dest;
   if (bundled.contains(a.id)) {
@@ -100,7 +104,8 @@ Future<File> photo(Art a) async {
     );
   }
   await download(Uri.parse(a['photo']), dest, 16000000);
-  await trimCache(dest.path);return dest;
+  await trimCache(dest.path);
+  return dest;
 }
 
 Future<void> download(Uri uri, File file, int limit) async {
@@ -142,18 +147,51 @@ Future<List<Art>> refreshGallery() async {
 }
 
 Directory? storage;
-int capacity=128;
-final pinned=<String>{};
+int capacity = 128;
+final pinned = <String>{};
 late SharedPreferences config;
-bool recent(Art a){final date=DateTime.tryParse(a.fields['added']??'');if(date==null)return false;final n=DateTime.now().difference(date).inDays;return n>=0&&n<7;}
-Future<void> loadStorage(SharedPreferences settings)async{
- config=settings;storage=await getApplicationSupportDirectory();capacity=config.getInt('cache')??128;pinned.addAll(config.getStringList('pins')??[]);
+bool recent(Art a) {
+  final date = DateTime.tryParse(a.fields['added'] ?? '');
+  if (date == null) return false;
+  final n = DateTime.now().difference(date).inDays;
+  return n >= 0 && n < 7;
 }
-File? localFile(Art a)=>storage==null?null:File('${storage!.path}/${a.id}.jpg');
-Future<void> pin(Art a)async{if(bundled.contains(a.id))return;await photo(a);pinned.add(a.id);await config.setStringList('pins',pinned.toList());}
-Future<void> trimCache(String keep)async{
- if(storage==null)return;
- final files=storage!.listSync().whereType<File>().where((f)=>f.path.endsWith('.jpg')&& !pinned.contains(f.uri.pathSegments.last.split('.').first)).toList()..sort((a,b)=>a.lastModifiedSync().compareTo(b.lastModifiedSync()));
- int bytes=files.fold(0,(sum,f)=>sum+f.lengthSync());
- for(final f in files){if(bytes<=capacity*1048576)break;if(f.path!=keep){bytes-=f.lengthSync();await f.delete();}}
+
+Future<void> loadStorage(SharedPreferences settings) async {
+  config = settings;
+  storage = await getApplicationSupportDirectory();
+  capacity = config.getInt('cache') ?? 128;
+  pinned.addAll(config.getStringList('pins') ?? []);
+}
+
+File? localFile(Art a) =>
+    storage == null ? null : File('${storage!.path}/${a.id}.jpg');
+Future<void> pin(Art a) async {
+  if (bundled.contains(a.id)) return;
+  await photo(a);
+  pinned.add(a.id);
+  await config.setStringList('pins', pinned.toList());
+}
+
+Future<void> trimCache(String keep) async {
+  if (storage == null) return;
+  final files =
+      storage!
+          .listSync()
+          .whereType<File>()
+          .where(
+            (f) =>
+                f.path.endsWith('.jpg') &&
+                !pinned.contains(f.uri.pathSegments.last.split('.').first),
+          )
+          .toList()
+        ..sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
+  int bytes = files.fold(0, (sum, f) => sum + f.lengthSync());
+  for (final f in files) {
+    if (bytes <= capacity * 1048576) break;
+    if (f.path != keep) {
+      bytes -= f.lengthSync();
+      await f.delete();
+    }
+  }
 }

@@ -16,7 +16,7 @@ part 'studio.dart';
 part 'screens.dart';
 part 'extras.dart';
 
-const midnight = Color(0xff0a0b0f), blue = Color(0xff7c9cff);
+const midnight = Color(0xff101115), blue = Color(0xfff4bb4f);
 const bridge = MethodChannel('mywalls/device');
 late SharedPreferences prefs;
 late ui.FragmentProgram program;
@@ -51,7 +51,7 @@ Color accent = blue;
 Widget app() => ValueListenableBuilder(
   valueListenable: themeName,
   builder: (_, theme, child) => MaterialApp(
-    title: 'My Walls',
+    title: 'Gallerie',
     debugShowCheckedModeBanner: false,
     scaffoldMessengerKey: alerts,
     theme: ThemeData(
@@ -62,6 +62,28 @@ Widget app() => ValueListenableBuilder(
           ? Colors.black
           : midnight,
       fontFamily: 'Manrope',
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: blue,
+          foregroundColor: midnight,
+          minimumSize: const Size(0, 48),
+          textStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+        selectedColor: blue,
+        showCheckmark: false,
+      ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: blue,
         brightness: theme == 'Light' ? Brightness.light : Brightness.dark,
@@ -233,11 +255,14 @@ Future<int?> destination(BuildContext c) => showModalBottomSheet<int>(
         ])
           ListTile(
             leading: Icon(
-              choice.$1 == prefs.getInt('target')
+              choice.$1 == (prefs.getInt('target') ?? 1)
                   ? Icons.check_circle
                   : Icons.circle_outlined,
             ),
             title: Text(choice.$2),
+            trailing: choice.$1 == (prefs.getInt('target') ?? 1)
+                ? const Text('Default')
+                : null,
             onTap: () => Navigator.pop(context, choice.$1),
           ),
       ],
@@ -271,6 +296,36 @@ Future<void> cycle(BuildContext c, List<Art> list) async {
       return;
     }
   }
+  if (source.startsWith('Morning')) {
+    final slots = <Art>[];
+    for (final time in ['Morning', 'Evening', 'Night']) {
+      if (!c.mounted) return;
+      final pick = await showModalBottomSheet<Art>(
+        context: c,
+        builder: (ctx) => SafeArea(
+          child: ListView(
+            children: [
+              ListTile(title: Text(time, style: heading(24))),
+              for (final a in list)
+                ListTile(
+                  leading: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: picture(a, width: 120),
+                  ),
+                  title: Text(a.title),
+                  onTap: () => Navigator.pop(ctx, a),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (pick == null) return;
+      slots.add(pick);
+    }
+    list = slots;
+  }
+  if (!c.mounted) return;
   if (source == 'Daily pick') {
     list = [...list]..sort((a, b) => a.id.compareTo(b.id));
   }
@@ -328,3 +383,15 @@ Future<void> cycle(BuildContext c, List<Art> list) async {
     notice('Unable to update rotation: $e');
   }
 }
+
+Widget chipText(String text, bool active) => Text(
+  text,
+  style: TextStyle(
+    inherit: false,
+    fontFamily: 'Manrope',
+    fontSize: 13,
+    height: 1.25,
+    fontWeight: FontWeight.w700,
+    color: active || themeName.value == 'Light' ? midnight : Colors.white,
+  ),
+);

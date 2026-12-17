@@ -19,6 +19,7 @@ uniform float exposure;
 uniform float highlights;
 uniform float shadows;
 uniform float sharp;
+uniform float foreground;
 uniform vec3 darkInk;
 uniform vec3 brightInk;
 uniform sampler2D source;
@@ -96,5 +97,10 @@ void main(){
  if(m==23)rgb=mix(rgb,brightInk,.44);
  rgb=mix(neutral,rgb,strength);
  if(fit>1.5)rgb=mix(rgb,mix(readPixel(vec2(.5,.08)),readPixel(vec2(.5,.92)),uv.y)*.57,smoothstep(.41,.5,border));
- fragColor=vec4(clamp(rgb*(1.-shade),0.,1.),1.);
+ float alpha=1.;
+ if(foreground>.5){
+ vec3 sky=(readPixel(vec2(.05,.06))+readPixel(vec2(.95,.06)))*.5;
+ alpha=smoothstep(.32,.58,length(clean-sky))*smoothstep(.06,.18,uv.y);
+ }
+ fragColor=vec4(clamp(rgb*(1.-shade),0.,1.)*alpha,alpha);
 }

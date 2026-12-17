@@ -43,7 +43,13 @@ class PrintArt extends CustomPainter {
   final ui.Image image;
   final List<double> values;
   final String caption;
-  PrintArt(this.image, this.values, [this.caption = '']);
+  final bool foreground;
+  PrintArt(
+    this.image,
+    this.values, [
+    this.caption = '',
+    this.foreground = false,
+  ]);
   @override
   void paint(Canvas canvas, Size size) {
     final shader = program.fragmentShader();
@@ -55,6 +61,7 @@ class PrintArt extends CustomPainter {
       image.height.toDouble(),
       ...values.take(11),
       ...values.skip(12).take(7),
+      foreground ? 1 : 0,
       for (final rgb in [p.$1, p.$2])
         for (final shift in [16, 8, 0]) ((rgb >> shift) & 255) / 255,
     ];
@@ -91,7 +98,10 @@ class PrintArt extends CustomPainter {
 
   @override
   bool shouldRepaint(PrintArt old) =>
-      old.caption != caption || old.values != values || old.image != image;
+      old.foreground != foreground ||
+      old.caption != caption ||
+      old.values != values ||
+      old.image != image;
 }
 
 Future<ui.Image> decodePhoto(File file) async {
@@ -147,11 +157,11 @@ Future<void> send(
     final file = File('${(await getTemporaryDirectory()).path}/ready.png');
     await file.writeAsBytes(bytes!.buffer.asUint8List());
     if (operation != 'apply') {
-      final saved=await bridge.invokeMethod(operation, {
+      final saved = await bridge.invokeMethod(operation, {
         'path': file.path,
         'credit': credit,
       });
-      if (operation == 'save' && saved==true) notice('Saved to Pictures');
+      if (operation == 'save' && saved == true) notice('Saved to Pictures');
       return;
     }
     final done = await bridge.invokeMethod<bool>('apply', {
@@ -167,7 +177,8 @@ Future<void> send(
 class Studio extends StatefulWidget {
   final File file;
   final String credit;
-  const Studio({super.key, required this.file, this.credit = ""});
+  final Art? art;
+  const Studio({super.key, this.art, required this.file, this.credit = ""});
   @override
   State<Studio> createState() => _StudioState();
 }
@@ -177,8 +188,10 @@ class _StudioState extends State<Studio> {
   List<double> v = base, start = base;
   final past = <List<double>>[], future = <List<double>>[];
   bool compare = false;
-  int overlay = 0, tab = 0;
+  int overlay = 0, tab = 2;
   String caption = '';
+  bool depth = false;
+  final textController = TextEditingController();
   Future<void> smart(ui.Image img) async {
     final r = ui.PictureRecorder();
     Canvas(r).drawImageRect(
@@ -253,6 +266,7 @@ class _StudioState extends State<Studio> {
 
   @override
   void dispose() {
+    textController.dispose();
     image?.dispose();
     super.dispose();
   }
@@ -341,6 +355,22 @@ class _StudioState extends State<Studio> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Material(
+                        color: Colors.black45,
+                        shape: const CircleBorder(),
+                        child: IconTheme(
+                          data: const IconThemeData(color: Colors.white),
+                          child: action(
+                            [Icons.smartphone, Icons.lock, Icons.home][overlay],
+                            'Cycle lock and home previews',
+                            () => setState(() => overlay = (overlay + 1) % 3),
+                          ),
+                        ),
+                      ),
+                    ),
                     if (overlay == 1)
                       Align(
                         alignment: const Alignment(0, -.65),
@@ -351,6 +381,8 @@ class _StudioState extends State<Studio> {
                           ),
                         ),
                       ),
+                    if (overlay == 1 && depth)
+                      CustomPaint(painter: PrintArt(img, v, "", true)),
                     if (overlay == 2)
                       const Align(
                         alignment: Alignment.bottomCenter,
@@ -377,104 +409,116 @@ class _StudioState extends State<Studio> {
         ),
       ),
     );
-    final tools = ListView(
-      padding: const EdgeInsets.all(12),
+    final tabs = Row(
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            action(
-              Icons.undo,
-              'Undo',
-              past.isEmpty
-                  ? null
-                  : () {
-                      future.add(v);
-                      setState(() => v = past.removeLast());
-                    },
-            ),
-            action(
-              Icons.redo,
-              'Redo',
-              future.isEmpty
-                  ? null
-                  : () {
-                      past.add(v);
-                      setState(() => v = future.removeLast());
-                    },
-            ),
-            action(
-              [Icons.smartphone, Icons.lock, Icons.home][overlay],
-              'Cycle lock and home previews',
-              () => setState(() => overlay = (overlay + 1) % 3),
-            ),
-            action(Icons.refresh, "Reset", () {
-              checkpoint();
-              setState(() {
-                v = base;
-                caption = "";
-              });
-            }),
-            action(Icons.bookmarks_outlined, 'Presets', presets),
-            Semantics(
-              label: 'Hold to compare',
-              child: Listener(
-                onPointerDown: (_) => setState(() => compare = true),
-                onPointerCancel: (_) => setState(() => compare = false),
-                onPointerUp: (_) => setState(() => compare = false),
-                child: const Padding(
-                  padding: EdgeInsets.all(13),
-                  child: Icon(Icons.compare),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 50,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final (i, t) in ['Filters', 'Adjust', 'Fit', 'Text'].indexed)
-                TextButton(
-                  onPressed: () => setState(() => tab = i),
-                  child: Text(
-                    t,
-                    style: TextStyle(
-                      color: tab == i ? blue : Theme.of(c).hintColor,
-                      fontWeight: FontWeight.w800,
+        for (final (i, t) in [(2, 'Fit'), (1, 'Adjust'), (0, 'Style')])
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() => tab = i),
+              child: Container(
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: tab == i ? blue : Colors.transparent,
+                      width: 3,
                     ),
                   ),
                 ),
-            ],
+                child: Text(
+                  t,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: tab == i
+                        ? blue
+                        : Theme.of(c).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        if (tab == 2)
+      ],
+    );
+    final tools = ListView(
+      key: ValueKey(tab),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      children: [
+        if (tab == 2) ...[
           Wrap(
+            spacing: 8,
             children: [
               for (final (i, t) in [
-                'Fill',
-                'Blur fit',
-                'Gradient fade',
-              ].indexed)
+                (0, 'Crop'),
+                (2, 'Gradient fade'),
+                (1, 'Blur fit'),
+              ])
                 ChoiceChip(
-                  label: Text(t),
+                  label: chipText(t, v[13] == i),
                   selected: v[13] == i,
                   onSelected: (_) => change(13, i.toDouble()),
                 ),
-              TextButton(
-                onPressed: () => change(3, v[3] + math.pi / 2),
-                child: const Text('Rotate 90°'),
-              ),
-              TextButton(
+            ],
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(44),
+              foregroundColor: Theme.of(c).colorScheme.onSurface,
+            ),
+            onPressed: () => change(3, v[3] + math.pi / 2),
+            child: const Text('Rotate 90°'),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton.icon(
                 onPressed: () => smart(img),
-                child: const Text('Smart crop'),
+                icon: const Icon(Icons.auto_fix_high_outlined, size: 19),
+                label: const Text('Smart crop'),
+              ),
+              TextButton.icon(
+                onPressed: () => setState(() => tab = 3),
+                icon: const Icon(Icons.text_fields, size: 19),
+                label: const Text('Text'),
               ),
             ],
           ),
+        ],
+        if (tab == 3)
+          Wrap(
+            children: [
+              for (final label in ['Date', '★', '♡', '☾', '✦', '❀'])
+                TextButton(
+                  onPressed: () {
+                    final text = label == 'Date'
+                        ? MaterialLocalizations.of(c)
+                              .formatMediumDate(DateTime.now())
+                        : label;
+                    setState(() {
+                      caption += text;
+                      textController.text = caption;
+                    });
+                  },
+                  child: Text(label),
+                ),
+            ],
+          ),
+        if (tab == 2)
+          SwitchListTile(
+            value: depth,
+            title: const Text('Depth clock preview'),
+            subtitle: const Text('Best with a dark sky and bright subject'),
+            onChanged: (b) => setState(() {
+              depth = b;
+              overlay = 1;
+            }),
+          ),
         if (tab == 3)
           TextFormField(
-            initialValue: caption,
+            controller: textController,
             decoration: const InputDecoration(
               labelText: 'Quote, name or emoji',
               prefixIcon: Icon(Icons.title),
@@ -491,7 +535,7 @@ class _StudioState extends State<Studio> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(looks[i]),
+                      label: chipText(looks[i], v[10] == i),
                       selected: v[10] == i,
                       onSelected: (_) => change(10, i.toDouble()),
                     ),
@@ -527,7 +571,7 @@ class _StudioState extends State<Studio> {
           ),
         for (final (i, name, low, high) in [
           if (tab == 0 && v[10] != 0) (12, 'Strength', 0.0, 1.0),
-          if (tab != 3) (8, 'Blur', 0.0, .065),
+          if (tab == 1 || tab == 0) (8, 'Blur', 0.0, .065),
           if (tab == 1) ...[
             (4, 'Brightness', -.45, .45),
             (5, 'Contrast', .25, 2.0),
@@ -559,46 +603,158 @@ class _StudioState extends State<Studio> {
               ),
             ],
           ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            action(
+              Icons.undo,
+              'Undo',
+              past.isEmpty
+                  ? null
+                  : () {
+                      future.add(v);
+                      setState(() => v = past.removeLast());
+                    },
+            ),
+            action(
+              Icons.redo,
+              'Redo',
+              future.isEmpty
+                  ? null
+                  : () {
+                      past.add(v);
+                      setState(() => v = future.removeLast());
+                    },
+            ),
+            action(Icons.bookmarks_outlined, 'Presets', presets),
+            PopupMenuButton<String>(
+              tooltip: "Export",
+              onSelected: (op) => send(
+                c,
+                img,
+                v,
+                caption: caption,
+                operation: op,
+                credit: widget.credit,
+              ),
+              itemBuilder: (_) => [
+                for (final e in [
+                  ('save', 'Save image'),
+                  ('share', 'Share with credit'),
+                  ('live', 'Live wallpaper'),
+                ])
+                  PopupMenuItem(value: e.$1, child: Text(e.$2)),
+              ],
+            ),
+            Semantics(
+              label: 'Hold to compare',
+              child: Listener(
+                onPointerDown: (_) => setState(() => compare = true),
+                onPointerCancel: (_) => setState(() => compare = false),
+                onPointerUp: (_) => setState(() => compare = false),
+                child: const Padding(
+                  padding: EdgeInsets.all(13),
+                  child: Icon(Icons.compare),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
+    final panel = Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 10),
+          child: Text(
+            'Pinch to zoom, twist to rotate, drag to move',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: tabs,
+        ),
+        Expanded(child: tools),
+      ],
+    );
+    final a = widget.art;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Studio', style: heading(21)),
+        titleSpacing: 0,
+        title: const FittedBox(
+          child: Text(
+            'Adjust wallpaper',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+          ),
+        ),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: "Export",
-            onSelected: (op) => send(
-              c,
-              img,
-              v,
-              caption: caption,
-              operation: op,
-              credit: widget.credit,
+          TextButton(
+            onPressed: () {
+              checkpoint();
+              setState(() {
+                v = base;
+                caption = '';
+                textController.clear();
+                depth = false;
+              });
+            },
+            child: Text(
+              'Reset',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(c).colorScheme.onSurface,
+              ),
             ),
-            itemBuilder: (_) => [
-              for (final e in [
-                ('save', 'Save image'),
-                ('share', 'Share with credit'),
-                ('live', 'Live wallpaper'),
-              ])
-                PopupMenuItem(value: e.$1, child: Text(e.$2)),
-            ],
           ),
-          FilledButton(
-            onPressed: () => send(c, img, v, caption: caption),
-            child: const Text('Apply'),
-          ),
-          const SizedBox(width: 10),
+          if (a != null)
+            ValueListenableBuilder(
+              valueListenable: marks,
+              builder: (_, saved, child) => action(
+                saved.contains(a.id) ? Icons.favorite : Icons.favorite_border,
+                saved.contains(a.id) ? 'Remove favorite' : 'Favorite',
+                () {
+                  HapticFeedback.selectionClick();
+                  final next = {...saved};
+                  if (!next.add(a.id)) {
+                    next.remove(a.id);
+                  } else {
+                    pin(
+                      a,
+                    ).catchError((Object e) => notice('Cannot save offline'));
+                  }
+                  marks.value = next;
+                  prefs.setStringList('stars', next.toList());
+                },
+              ),
+            ),
         ],
       ),
       body: SafeArea(
-        child: Flex(
-          direction: screen(c).width > 640 || screen(c).aspectRatio > 1
-              ? Axis.horizontal
-              : Axis.vertical,
+        child: Column(
           children: [
-            Expanded(flex: 6, child: preview),
-            Expanded(flex: 5, child: tools),
+            Expanded(
+              child: Flex(
+                direction: screen(c).width > 640 || screen(c).aspectRatio > 1
+                    ? Axis.horizontal
+                    : Axis.vertical,
+                children: [
+                  Expanded(flex: 60, child: preview),
+                  Expanded(flex: 40, child: panel),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => send(c, img, v, caption: caption),
+                  child: const Text('Set wallpaper'),
+                ),
+              ),
+            ),
           ],
         ),
       ),
