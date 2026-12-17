@@ -44,6 +44,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("gallerie")
             isDebuggable = false
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
