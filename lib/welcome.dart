@@ -88,6 +88,9 @@ const steps = [
   ),
 ];
 
+/// Keeps text readable over bright parts of a painting.
+const lift = [Shadow(color: Color(0xb3000000), blurRadius: 14)];
+
 class Welcome extends StatefulWidget {
   final VoidCallback onDone;
   const Welcome({required this.onDone, super.key});
@@ -252,7 +255,8 @@ class _WelcomeState extends State<Welcome> with TickerProviderStateMixin {
                     children: [
                       Text(
                         'Gallerie',
-                        style: heading(20).copyWith(color: Colors.white),
+                        style: heading(20)
+                            .copyWith(color: Colors.white, shadows: lift),
                       ),
                       const Spacer(),
                       TextButton(
@@ -293,7 +297,8 @@ class _WelcomeState extends State<Welcome> with TickerProviderStateMixin {
                               child: Text(
                                 '${slide.title}  ·  ${slide.by}',
                                 style: const TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white,
+                                  shadows: lift,
                                   fontSize: 13,
                                   height: 1.4,
                                   fontWeight: FontWeight.w600,
@@ -309,14 +314,17 @@ class _WelcomeState extends State<Welcome> with TickerProviderStateMixin {
                                 children: [
                                   Text(
                                     steps[step].$1,
-                                    style: heading(34)
-                                        .copyWith(color: Colors.white),
+                                    style: heading(34).copyWith(
+                                      color: Colors.white,
+                                      shadows: lift,
+                                    ),
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     steps[step].$2,
                                     style: const TextStyle(
                                       color: Colors.white,
+                                      shadows: lift,
                                       fontSize: 16,
                                       height: 1.5,
                                     ),

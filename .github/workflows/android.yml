@@ -17,7 +17,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - run: flutter build apk --debug --dart-define=GALLERY_URL=${{ vars.GALLERY_URL }}
       - uses: actions/upload-artifact@v4
         with:
           name: Gallerie

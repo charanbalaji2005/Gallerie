@@ -46,6 +46,19 @@ void main() {
     }
   }
 
+  // Waits for the next picture to start opening, then goes [ms] into it.
+  Future<void> change(WidgetTester t, int ms) async {
+    for (int i = 0; i < 200; i++) {
+      if (find.byType(wall.Drift).evaluate().length == 2) break;
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(wall.Drift), findsNWidgets(2));
+    await run(t, ms);
+  }
+
   Future<void> shoot(WidgetTester t, String name) async {
     if (shots.isEmpty) return;
     await t.runAsync(() async {
@@ -74,16 +87,14 @@ void main() {
     await run(t, 600);
     expect(find.textContaining('The Floating Feather'), findsOneWidget);
     await shoot(t, '1-feather');
-    await run(t, 4700);
-    await run(t, 450);
+    await change(t, 600);
     await shoot(t, '2-sweep');
     await run(t, 1500);
     expect(find.textContaining('The Floating Feather'), findsNothing);
     expect(find.textContaining('Under the Wave'), findsOneWidget);
     expect(find.byType(wall.Drift), findsOneWidget);
     await shoot(t, '3-wave');
-    await run(t, 3700);
-    await run(t, 650);
+    await change(t, 500);
     await shoot(t, '4-circle');
     await run(t, 1500);
     await shoot(t, '5-twilight');

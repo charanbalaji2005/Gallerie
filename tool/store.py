@@ -60,7 +60,9 @@ def push(folder, only_new):
            f'on conflict (key) {clash}')
     saved = 0
     with connect() as db:
-        db.execute(SCHEMA)
+        # A publishing role may write pictures without being allowed to create tables.
+        if db.execute("select to_regclass('gallerie.pictures')").fetchone()[0] is None:
+            db.execute(SCHEMA)
         for work in works:
             if work['rights'] not in OPEN:
                 raise SystemExit(f"{work['key']}: rights are {work['rights']!r}, not open")

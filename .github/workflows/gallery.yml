@@ -14,6 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tool/harvest.py public
+      # With the GALLERY_DATABASE_URL secret set, new pictures are saved to the
+      # database and the whole stored gallery is published.
+      - name: Save to and publish from the database
+        env:
+          DATABASE_URL: ${{ secrets.GALLERY_DATABASE_URL }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "No database secret; publishing the collected pictures"; exit 0; fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r tool/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" tool/store.py push public --new
+          rm -rf public
+          "$RUNNER_TEMP/venv/bin/python" tool/store.py export public "$SITE"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
